@@ -21,7 +21,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-  "ipython>=9.18",
+  "ipython>=9.19.1",
   "pre-commit>=4.6",
   "pytest>=9.2",
   "pytest-asyncio>=1.4",
