@@ -44,6 +44,7 @@ class BaseConnection(object):
 
     async def receive(self):
         if shutdown.shutdowning:
+            await self.close()
             await self.shutdown()
             raise exceptions.SystemShutdown()
 
@@ -70,22 +71,22 @@ class BaseConnection(object):
 
     async def send(self,data):
         if shutdown.shutdowning:
+            await self.close()
             await self.shutdown()
             raise exceptions.SystemShutdown()
         if not self.writer:
             #already closed
-            return
+            raise exceptions.ConnectionClosed("{}: Failed to send the data({}) because the connection has already been closed.".format(self,data))
 
         try:
             data = json.dumps(data,cls=serializers.JSONEncoder)
             data = "{}\n".format(data).encode()
         except Exception as ex:
-            raise exceptions.MalformedData("{}: Failed to encode the response.{}: {}".format(self,ex.__class__.__name__,str(ex)))
+            raise exceptions.MalformedData("{}: Failed to encode the data({}).{}: {}".format(self,data,ex.__class__.__name__,str(ex)))
 
         try:
             self.writer.write(data)
             await self.writer.drain()
-            logger.debug("{}: Succeed to send the data({})".format(self,data))
         except TypeError as ex:
             if self.writer:
                 raise ex
